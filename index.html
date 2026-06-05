@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Story Studio — yap → story</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --panel: #fbf9f4;
+    --ink: #2b2825;
+    --muted: #8a8378;
+    --line: #e3ddd0;
+    --accent: #b5562f;
+    --accent-soft: #f0e2d8;
+    --ok: #5d7a52;
+    --shadow: 0 1px 2px rgba(43,40,37,.04), 0 8px 30px rgba(43,40,37,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header {
+    padding: 38px 0 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    font-size: 26px; margin: 0; letter-spacing: -.01em; font-weight: 600;
+  }
+  header h1 .dot { color: var(--accent); }
+  header p { margin: 6px 0 0; color: var(--muted); font-style: italic; font-size: 15px; }
+
+  .layout { display: grid; grid-template-columns: 250px 1fr; gap: 34px; padding: 28px 0 80px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+
+  /* sidebar */
+  .side h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .new-btn {
+    width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 10px 12px; border-radius: 9px; font-family: inherit; font-size: 14px; cursor: pointer;
+    text-align: left; margin-bottom: 16px; transition: .15s;
+  }
+  .new-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .draft-list { list-style: none; margin: 0; padding: 0; }
+  .draft-item {
+    padding: 10px 12px; border-radius: 9px; cursor: pointer; margin-bottom: 4px;
+    border: 1px solid transparent; transition: .12s; position: relative;
+  }
+  .draft-item:hover { background: var(--panel); }
+  .draft-item.active { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); }
+  .draft-item .t { font-size: 15px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
+  .draft-item .d { font-size: 12px; color: var(--muted); }
+  .draft-item .del {
+    position: absolute; right: 8px; top: 8px; border: none; background: none; color: var(--muted);
+    cursor: pointer; font-size: 15px; line-height: 1; opacity: 0; padding: 2px 4px; border-radius: 5px;
+  }
+  .draft-item:hover .del { opacity: 1; }
+  .draft-item .del:hover { color: var(--accent); background: var(--accent-soft); }
+
+  /* main */
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .step .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; margin-right: 10px; vertical-align: 2px; }
+  .step h3 { display: inline; font-size: 18px; font-weight: 600; margin: 0; }
+  .step .why { color: var(--muted); font-size: 14px; font-style: italic; margin: 8px 0 16px; }
+
+  textarea, input[type=text] {
+    width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-family: inherit; font-size: 16px; line-height: 1.6; border-radius: 9px; padding: 12px 14px;
+    resize: vertical; transition: border-color .15s;
+  }
+  textarea:focus, input[type=text]:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder, input::placeholder { color: #bcb4a6; font-style: italic; }
+  .yap textarea { min-height: 150px; }
+
+  .beat { margin-bottom: 16px; }
+  .beat:last-child { margin-bottom: 0; }
+  .beat label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+  .beat label .hint { font-weight: 400; color: var(--muted); font-style: italic; }
+  .beat textarea { min-height: 64px; }
+
+  .tests { list-style: none; margin: 0; padding: 0; }
+  .tests li { display: flex; gap: 11px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  .tests li:last-child { border-bottom: none; }
+  .tests input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex-shrink: 0; }
+  .tests .q { font-size: 15px; }
+  .tests .q small { display: block; color: var(--muted); font-size: 13px; font-style: italic; }
+
+  .feel input { font-size: 17px; }
+
+  .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .count { font-size: 13px; color: var(--muted); }
+  .count b { color: var(--ink); font-weight: 600; }
+  .saved { font-size: 13px; color: var(--ok); opacity: 0; transition: opacity .3s; }
+  .saved.show { opacity: 1; }
+  .spacer { flex: 1; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font-family: inherit;
+    font-size: 14px; padding: 9px 15px; border-radius: 9px; cursor: pointer; transition: .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #9c4727; color: #fff; }
+
+  .title-input { font-size: 22px; font-weight: 600; border: none; background: none; padding: 0 0 14px; border-radius: 0; }
+  .title-input:focus { border: none; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Story Studio<span class="dot">.</span></h1>
+      <p>Yap freely. Then carve out the story hiding inside it.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="side">
+        <h2>Drafts</h2>
+        <button class="new-btn" id="newBtn">+ New essay</button>
+        <ul class="draft-list" id="draftList"></ul>
+      </aside>
+
+      <!-- MAIN -->
+      <main>
+        <input type="text" class="title-input" id="title" placeholder="Untitled essay" />
+
+        <!-- 1. YAP -->
+        <section class="step yap">
+          <div><span class="num">1</span><h3>Yap</h3></div>
+          <p class="why">Talk it out. Everything that happened, no editing. This is raw material, not the essay.</p>
+          <textarea id="yap" placeholder="Just ramble. What happened this week that stuck with you? Say it like you're telling one friend…"></textarea>
+        </section>
+
+        <!-- 2. FEELING -->
+        <section class="step feel">
+          <div><span class="num">2</span><h3>The one feeling</h3></div>
+          <p class="why">If you can't name it in one line, it's still a yap. Everything below must push toward this.</p>
+          <input type="text" id="feeling" placeholder="I want them to feel… (e.g. that rest isn't something you have to earn)" />
+        </section>
+
+        <!-- 3. BEATS -->
+        <section class="step">
+          <div><span class="num">3</span><h3>The four beats</h3></div>
+          <p class="why">Carve the yap into these. Be specific — concrete details, not abstractions.</p>
+
+          <div class="beat">
+            <label>Hook <span class="hint">— open inside a real moment, not a thesis</span></label>
+            <textarea id="hook" placeholder="Last Tuesday I drove to the gym, sat in the parking lot, and drove home without going in."></textarea>
+          </div>
+          <div class="beat">
+            <label>Tension <span class="hint">— the itch / question underneath it</span></label>
+            <textarea id="tension" placeholder="I've been doing that a lot. Am I lazy — or exhausted in a way I don't have words for?"></textarea>
+          </div>
+          <div class="beat">
+            <label>Turn <span class="hint">— where your thinking actually shifted (the heart)</span></label>
+            <textarea id="turn" placeholder="A friend asked: when's the last time you rested without feeling guilty? I couldn't remember."></textarea>
+          </div>
+          <div class="beat">
+            <label>Landing <span class="hint">— where you are now; circle back to the opening</span></label>
+            <textarea id="landing" placeholder="I still don't always go. But now I let myself sit there a minute. That feels like a start."></textarea>
+          </div>
+        </section>
+
+        <!-- 4. TESTS -->
+        <section class="step">
+          <div><span class="num">4</span><h3>The yap → story tests</h3></div>
+          <p class="why">If it fails these, it's still yapping. Be honest.</p>
+          <ul class="tests" id="tests">
+            <li><input type="checkbox" data-test="0" /><span class="q">There's a question pulling the viewer forward<small>No tension = no story.</small></span></li>
+            <li><input type="checkbox" data-test="1" /><span class="q">I cut ~70% of the raw yap<small>Keep only what serves the feeling.</small></span></li>
+            <li><input type="checkbox" data-test="2" /><span class="q">There's a turn — my thinking shifts<small>Flat = status update, not story.</small></span></li>
+            <li><input type="checkbox" data-test="3" /><span class="q">It lands — it doesn't trail off<small>The ending is aimed.</small></span></li>
+          </ul>
+        </section>
+
+        <!-- BAR -->
+        <div class="bar">
+          <span class="count">Essay: <b id="wc">0</b> words · <b id="rt">0s</b> read</span>
+          <span class="saved" id="saved">saved ✓</span>
+          <span class="spacer"></span>
+          <button class="btn" id="copyBtn">Copy as Markdown</button>
+          <button class="btn primary" id="dlBtn">Download .md</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const FIELDS = ["title","yap","feeling","hook","tension","turn","landing"];
+  const KEY = "storyStudio.drafts.v1";
+  const ACTIVE = "storyStudio.active.v1";
+  let drafts = load();
+  let activeId = localStorage.getItem(ACTIVE);
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+  }
+  function persist() { localStorage.setItem(KEY, JSON.stringify(drafts)); }
+  function uid() { return "d" + Math.random().toString(36).slice(2, 9); }
+  function blank() {
+    return { id: uid(), title: "", yap: "", feeling: "", hook: "", tension: "",
+             turn: "", landing: "", tests: [false,false,false,false], updated: Date.now() };
+  }
+  function current() { return drafts.find(d => d.id === activeId); }
+
+  // ---- ensure at least one draft ----
+  if (!drafts.length) { const d = blank(); drafts.push(d); activeId = d.id; persist(); }
+  if (!current()) { activeId = drafts[0].id; }
+
+  // ---- DOM ----
+  const els = {}; FIELDS.forEach(f => els[f] = document.getElementById(f));
+  const testEls = [...document.querySelectorAll('[data-test]')];
+  const listEl = document.getElementById("draftList");
+  const savedEl = document.getElementById("saved");
+
+  function render() {
+    const d = current();
+    FIELDS.forEach(f => els[f].value = d[f] || "");
+    testEls.forEach((cb, i) => cb.checked = !!(d.tests && d.tests[i]));
+    renderList();
+    updateCount();
+  }
+
+  function renderList() {
+    listEl.innerHTML = "";
+    [...drafts].sort((a,b) => b.updated - a.updated).forEach(d => {
+      const li = document.createElement("li");
+      li.className = "draft-item" + (d.id === activeId ? " active" : "");
+      const title = d.title.trim() || firstLine(d) || "Untitled essay";
+      li.innerHTML = `<span class="t">${esc(title)}</span><span class="d">${when(d.updated)}</span>`;
+      const del = document.createElement("button");
+      del.className = "del"; del.textContent = "×"; del.title = "Delete";
+      del.onclick = (e) => { e.stopPropagation(); removeDraft(d.id); };
+      li.appendChild(del);
+      li.onclick = () => { activeId = d.id; localStorage.setItem(ACTIVE, activeId); render(); };
+      listEl.appendChild(li);
+    });
+  }
+
+  function firstLine(d) {
+    const s = (d.hook || d.yap || "").trim();
+    return s ? s.split("\n")[0].slice(0, 42) : "";
+  }
+  function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function when(ts){
+    const diff = (Date.now()-ts)/1000;
+    if (diff < 60) return "just now";
+    if (diff < 3600) return Math.floor(diff/60)+"m ago";
+    if (diff < 86400) return Math.floor(diff/3600)+"h ago";
+    return Math.floor(diff/86400)+"d ago";
+  }
+
+  function essayText() {
+    const d = current();
+    return [d.hook, d.tension, d.turn, d.landing].filter(Boolean).join("\n\n");
+  }
+  function updateCount() {
+    const words = essayText().trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById("wc").textContent = words;
+    const secs = Math.round(words / 2.5); // ~150 wpm spoken
+    document.getElementById("rt").textContent = secs < 60 ? secs+"s" : Math.floor(secs/60)+"m"+(secs%60)+"s";
+  }
+
+  let saveTimer;
+  function flashSaved(){ savedEl.classList.add("show"); clearTimeout(saveTimer); saveTimer = setTimeout(()=>savedEl.classList.remove("show"), 1200); }
+
+  function save() {
+    const d = current();
+    FIELDS.forEach(f => d[f] = els[f].value);
+    d.tests = testEls.map(cb => cb.checked);
+    d.updated = Date.now();
+    persist(); flashSaved(); renderList(); updateCount();
+  }
+
+  // ---- events ----
+  FIELDS.forEach(f => els[f].addEventListener("input", save));
+  testEls.forEach(cb => cb.addEventListener("change", save));
+
+  document.getElementById("newBtn").onclick = () => {
+    const d = blank(); drafts.push(d); activeId = d.id; localStorage.setItem(ACTIVE, activeId);
+    persist(); render(); els.title.focus();
+  };
+
+  function removeDraft(id) {
+    const d = drafts.find(x => x.id === id);
+    const label = (d && (d.title.trim() || firstLine(d))) || "this essay";
+    if (!confirm("Delete “" + label + "”?")) return;
+    drafts = drafts.filter(x => x.id !== id);
+    if (!drafts.length) { const n = blank(); drafts.push(n); }
+    if (activeId === id) activeId = drafts[0].id;
+    localStorage.setItem(ACTIVE, activeId); persist(); render();
+  }
+
+  function markdown() {
+    const d = current();
+    const t = d.title.trim() || "Untitled essay";
+    let m = "# " + t + "\n\n";
+    if (d.feeling.trim()) m += "> **The one feeling:** " + d.feeling.trim() + "\n\n";
+    m += "## Essay\n\n" + essayText() + "\n";
+    if (d.yap.trim()) m += "\n---\n\n## Raw yap\n\n" + d.yap.trim() + "\n";
+    return m;
+  }
+
+  document.getElementById("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(markdown()); toast("copyBtn","Copied ✓"); }
+    catch(e){ toast("copyBtn","Press ⌘C"); }
+  };
+  document.getElementById("dlBtn").onclick = () => {
+    const d = current();
+    const name = (d.title.trim() || "essay").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "essay";
+    const blob = new Blob([markdown()], {type:"text/markdown"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name + ".md"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  function toast(id, txt){ const b=document.getElementById(id); const o=b.textContent; b.textContent=txt; setTimeout(()=>b.textContent=o,1100); }
+
+  render();
+})();
+</script>
+</body>
+</html>
