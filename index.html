@@ -79,6 +79,27 @@
   textarea::placeholder, input::placeholder { color: #bcb4a6; font-style: italic; }
   .yap textarea { min-height: 150px; }
 
+  .step-head { display: flex; align-items: center; gap: 12px; }
+  .step-head .grow { flex: 1; }
+  .dictate { display: flex; align-items: center; gap: 8px; }
+  .lang-select {
+    font-family: inherit; font-size: 13px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; cursor: pointer;
+  }
+  .lang-select:focus { outline: none; border-color: var(--accent); }
+  .mic-btn {
+    display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px;
+    padding: 7px 13px; cursor: pointer; transition: .15s; white-space: nowrap;
+  }
+  .mic-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mic-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .mic-btn.live { background: var(--accent); color: #fff; border-color: var(--accent); animation: pulse 1.4s infinite; }
+  .mic-btn.live:hover { color: #fff; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(181,86,47,.45); } 50% { box-shadow: 0 0 0 6px rgba(181,86,47,0); } }
+  .dictate-status { font-style: italic; }
+  .dictate-status.err { color: var(--accent); font-style: normal; }
+
   .beat { margin-bottom: 16px; }
   .beat:last-child { margin-bottom: 0; }
   .beat label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
@@ -135,9 +156,15 @@
 
         <!-- 1. YAP -->
         <section class="step yap">
-          <div><span class="num">1</span><h3>Yap</h3></div>
-          <p class="why">Talk it out. Everything that happened, no editing. This is raw material, not the essay.</p>
-          <textarea id="yap" placeholder="Just ramble. What happened this week that stuck with you? Say it like you're telling one friend…"></textarea>
+          <div class="step-head">
+            <div class="grow"><span class="num">1</span><h3>Yap</h3></div>
+            <div class="dictate">
+              <select class="lang-select" id="lang" title="Dictation language"></select>
+              <button class="mic-btn" id="micBtn" type="button">🎙 <span id="micLabel">Dictar</span></button>
+            </div>
+          </div>
+          <p class="why">Talk it out. Everything that happened, no editing. This is raw material, not the essay. <span class="dictate-status" id="micStatus"></span></p>
+          <textarea id="yap" placeholder="Just ramble — or hit 🎙 and say it out loud. What stuck with you this week? Talk like you're telling one friend…"></textarea>
         </section>
 
         <!-- 2. FEELING -->
@@ -324,6 +351,89 @@
     URL.revokeObjectURL(a.href);
   };
   function toast(id, txt){ const b=document.getElementById(id); const o=b.textContent; b.textContent=txt; setTimeout(()=>b.textContent=o,1100); }
+
+  // ---- speech-to-text (dictation) for the yap box ----
+  (function dictation() {
+    const LANGS = [
+      ["es-ES","Español (España)"],
+      ["es-MX","Español (México)"],
+      ["es-AR","Español (Argentina)"],
+      ["es-CO","Español (Colombia)"],
+      ["es-US","Español (EE.UU.)"],
+      ["en-US","English (US)"],
+    ];
+    const LANGKEY = "storyStudio.lang.v1";
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micBtn");
+    const micLabel = document.getElementById("micLabel");
+    const micStatus = document.getElementById("micStatus");
+    const langSel = document.getElementById("lang");
+
+    LANGS.forEach(([code,name]) => { const o = document.createElement("option"); o.value = code; o.textContent = name; langSel.appendChild(o); });
+    langSel.value = localStorage.getItem(LANGKEY) || "es-ES";
+
+    if (!SR) {
+      micBtn.disabled = true;
+      micLabel.textContent = "Voz no disponible";
+      micStatus.textContent = "El dictado por voz necesita Chrome o Edge.";
+      micStatus.classList.add("err");
+      return;
+    }
+
+    let rec = null, listening = false;
+
+    langSel.onchange = () => {
+      localStorage.setItem(LANGKEY, langSel.value);
+      if (listening) { stop(); setUI(true); start(); } // restart in the new language
+    };
+
+    function setUI(on) {
+      listening = on;
+      micBtn.classList.toggle("live", on);
+      micLabel.textContent = on ? "Detener" : "Dictar";
+      micStatus.classList.remove("err");
+      micStatus.textContent = on ? "Escuchando… habla con naturalidad." : "";
+    }
+
+    function start() {
+      rec = new SR();
+      rec.lang = langSel.value;
+      rec.continuous = true;
+      rec.interimResults = true;
+      let baseText = els.yap.value ? els.yap.value.replace(/\s*$/, "") + " " : "";
+      let finalText = "";
+      rec.onresult = (e) => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += t + " "; else interim += t;
+        }
+        els.yap.value = baseText + finalText + interim;
+        save();
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          micStatus.textContent = "Permiso de micrófono denegado.";
+          micStatus.classList.add("err");
+          listening = false; setUI(false);
+        }
+      };
+      rec.onend = () => {
+        if (listening) { baseText += finalText; finalText = ""; try { rec.start(); } catch (_) {} }
+      };
+      try { rec.start(); } catch (_) {}
+    }
+
+    function stop() {
+      listening = false;
+      micBtn.classList.remove("live");
+      micLabel.textContent = "Dictar";
+      micStatus.textContent = "";
+      if (rec) { try { rec.stop(); } catch (_) {} }
+    }
+
+    micBtn.onclick = () => { if (listening) stop(); else { setUI(true); start(); } };
+  })();
 
   render();
 })();
