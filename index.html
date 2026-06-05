@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,6 +31,7 @@
     padding: 38px 0 26px;
     border-bottom: 1px solid var(--line);
   }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
   header h1 {
     font-size: 26px; margin: 0; letter-spacing: -.01em; font-weight: 600;
   }
@@ -84,7 +85,7 @@
   .dictate { display: flex; align-items: center; gap: 8px; }
   .lang-select {
     font-family: inherit; font-size: 13px; color: var(--ink); background: #fff;
-    border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; cursor: pointer;
   }
   .lang-select:focus { outline: none; border-color: var(--accent); }
   .mic-btn {
@@ -135,9 +136,15 @@
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <h1>Story Studio<span class="dot">.</span></h1>
-      <p>Yap freely. Then carve out the story hiding inside it.</p>
+    <div class="wrap header-row">
+      <div>
+        <h1>Story Studio<span class="dot">.</span></h1>
+        <p data-i18n="tagline">Suelta el rollo. Luego talla la historia que se esconde dentro.</p>
+      </div>
+      <select class="lang-select" id="lang" title="Language / Idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+      </select>
     </div>
   </header>
 
@@ -145,77 +152,76 @@
     <div class="layout">
       <!-- SIDEBAR -->
       <aside class="side">
-        <h2>Drafts</h2>
-        <button class="new-btn" id="newBtn">+ New essay</button>
+        <h2 data-i18n="drafts">Borradores</h2>
+        <button class="new-btn" id="newBtn" data-i18n="newEssay">+ Nuevo ensayo</button>
         <ul class="draft-list" id="draftList"></ul>
       </aside>
 
       <!-- MAIN -->
       <main>
-        <input type="text" class="title-input" id="title" placeholder="Untitled essay" />
+        <input type="text" class="title-input" id="title" data-i18n-ph="titlePh" placeholder="Ensayo sin título" />
 
         <!-- 1. YAP -->
         <section class="step yap">
           <div class="step-head">
-            <div class="grow"><span class="num">1</span><h3>Yap</h3></div>
+            <div class="grow"><span class="num">1</span><h3 data-i18n="s1Title">Suéltalo</h3></div>
             <div class="dictate">
-              <select class="lang-select" id="lang" title="Dictation language"></select>
               <button class="mic-btn" id="micBtn" type="button">🎙 <span id="micLabel">Dictar</span></button>
             </div>
           </div>
-          <p class="why">Talk it out. Everything that happened, no editing. This is raw material, not the essay. <span class="dictate-status" id="micStatus"></span></p>
-          <textarea id="yap" placeholder="Just ramble — or hit 🎙 and say it out loud. What stuck with you this week? Talk like you're telling one friend…"></textarea>
+          <p class="why"><span data-i18n="s1Why">Suéltalo todo. Todo lo que pasó, sin editar. Esto es materia prima, no el ensayo.</span> <span class="dictate-status" id="micStatus"></span></p>
+          <textarea id="yap" data-i18n-ph="yapPh" placeholder="Solo divaga — o pulsa 🎙 y dilo en voz alta. ¿Qué se te quedó grabado esta semana? Habla como si se lo contaras a un amigo…"></textarea>
         </section>
 
         <!-- 2. FEELING -->
         <section class="step feel">
-          <div><span class="num">2</span><h3>The one feeling</h3></div>
-          <p class="why">If you can't name it in one line, it's still a yap. Everything below must push toward this.</p>
-          <input type="text" id="feeling" placeholder="I want them to feel… (e.g. that rest isn't something you have to earn)" />
+          <div><span class="num">2</span><h3 data-i18n="s2Title">La única emoción</h3></div>
+          <p class="why" data-i18n="s2Why">Si no puedes nombrarla en una línea, sigue siendo rollo. Todo lo de abajo debe empujar hacia esto.</p>
+          <input type="text" id="feeling" data-i18n-ph="feelingPh" placeholder="Quiero que sientan… (p. ej. que el descanso no es algo que haya que merecer)" />
         </section>
 
         <!-- 3. BEATS -->
         <section class="step">
-          <div><span class="num">3</span><h3>The four beats</h3></div>
-          <p class="why">Carve the yap into these. Be specific — concrete details, not abstractions.</p>
+          <div><span class="num">3</span><h3 data-i18n="s3Title">Los cuatro momentos</h3></div>
+          <p class="why" data-i18n="s3Why">Talla el rollo en estos. Sé específico — detalles concretos, no abstracciones.</p>
 
           <div class="beat">
-            <label>Hook <span class="hint">— open inside a real moment, not a thesis</span></label>
-            <textarea id="hook" placeholder="Last Tuesday I drove to the gym, sat in the parking lot, and drove home without going in."></textarea>
+            <label data-i18n-html="bHook">Gancho <span class="hint">— abre dentro de un momento real, no una tesis</span></label>
+            <textarea id="hook" data-i18n-ph="phHook" placeholder="El martes pasado manejé al gimnasio, me quedé sentado en el estacionamiento y volví a casa sin entrar."></textarea>
           </div>
           <div class="beat">
-            <label>Tension <span class="hint">— the itch / question underneath it</span></label>
-            <textarea id="tension" placeholder="I've been doing that a lot. Am I lazy — or exhausted in a way I don't have words for?"></textarea>
+            <label data-i18n-html="bTension">Tensión <span class="hint">— la comezón / pregunta que hay debajo</span></label>
+            <textarea id="tension" data-i18n-ph="phTension" placeholder="Llevo haciendo eso mucho. ¿Soy flojo — o estoy agotado de una forma que no sé nombrar?"></textarea>
           </div>
           <div class="beat">
-            <label>Turn <span class="hint">— where your thinking actually shifted (the heart)</span></label>
-            <textarea id="turn" placeholder="A friend asked: when's the last time you rested without feeling guilty? I couldn't remember."></textarea>
+            <label data-i18n-html="bTurn">Giro <span class="hint">— donde tu pensamiento realmente cambió (el corazón)</span></label>
+            <textarea id="turn" data-i18n-ph="phTurn" placeholder="Un amigo me preguntó: ¿cuándo fue la última vez que descansaste sin sentir culpa? No me acordaba."></textarea>
           </div>
           <div class="beat">
-            <label>Landing <span class="hint">— where you are now; circle back to the opening</span></label>
-            <textarea id="landing" placeholder="I still don't always go. But now I let myself sit there a minute. That feels like a start."></textarea>
+            <label data-i18n-html="bLanding">Aterrizaje <span class="hint">— dónde estás ahora; vuelve al inicio</span></label>
+            <textarea id="landing" data-i18n-ph="phLanding" placeholder="Aún no siempre voy. Pero ahora me dejo quedar ahí un minuto. Eso se siente como un comienzo."></textarea>
           </div>
         </section>
 
         <!-- 4. TESTS -->
         <section class="step">
-          <div><span class="num">4</span><h3>The yap → story tests</h3></div>
-          <p class="why">If it fails these, it's still yapping. Be honest.</p>
+          <div><span class="num">4</span><h3 data-i18n="s4Title">Las pruebas: rollo → historia</h3></div>
+          <p class="why" data-i18n="s4Why">Si no las pasa, sigue siendo rollo. Sé honesto.</p>
           <ul class="tests" id="tests">
-            <li><input type="checkbox" data-test="0" /><span class="q">There's a question pulling the viewer forward<small>No tension = no story.</small></span></li>
-            <li><input type="checkbox" data-test="1" /><span class="q">I cut ~70% of the raw yap<small>Keep only what serves the feeling.</small></span></li>
-            <li><input type="checkbox" data-test="2" /><span class="q">There's a turn — my thinking shifts<small>Flat = status update, not story.</small></span></li>
-            <li><input type="checkbox" data-test="3" /><span class="q">It lands — it doesn't trail off<small>The ending is aimed.</small></span></li>
+            <li><input type="checkbox" data-test="0" /><span class="q" data-i18n-html="t0">Hay una pregunta que jala al espectador<small>Sin tensión = sin historia.</small></span></li>
+            <li><input type="checkbox" data-test="1" /><span class="q" data-i18n-html="t1">Corté ~70% del rollo crudo<small>Conserva solo lo que sirve a la emoción.</small></span></li>
+            <li><input type="checkbox" data-test="2" /><span class="q" data-i18n-html="t2">Hay un giro — mi pensamiento cambia<small>Plano = reporte, no historia.</small></span></li>
+            <li><input type="checkbox" data-test="3" /><span class="q" data-i18n-html="t3">Aterriza — no se desvanece<small>El final está apuntado.</small></span></li>
           </ul>
         </section>
 
         <!-- BAR -->
         <div class="bar">
-          <span class="count">Essay: <b id="wc">0</b> words · <b id="rt">0s</b> read</span>
-          <span class="saved" id="saved">saved ✓</span>
+          <span class="count" id="countLine"></span>
+          <span class="saved" id="saved">guardado ✓</span>
           <span class="spacer"></span>
-          <button class="btn" id="copyBtn">Copy as Markdown</button>
-          <button class="btn primary" id="dlBtn">Download .md</button>
+          <button class="btn" id="copyBtn" data-i18n="copyBtn">Copiar como Markdown</button>
+          <button class="btn primary" id="dlBtn" data-i18n="dlBtn">Descargar .md</button>
         </div>
       </main>
     </div>
@@ -226,12 +232,99 @@
   const FIELDS = ["title","yap","feeling","hook","tension","turn","landing"];
   const KEY = "storyStudio.drafts.v1";
   const ACTIVE = "storyStudio.active.v1";
-  let drafts = load();
-  let activeId = localStorage.getItem(ACTIVE);
+  const LANGKEY = "storyStudio.lang.v1";
+  const SPEECH = { es: "es-MX", en: "en-US" };
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
-  }
+  const T = {
+    es: {
+      docTitle: "Story Studio — rollo → historia",
+      tagline: "Suelta el rollo. Luego talla la historia que se esconde dentro.",
+      drafts: "Borradores",
+      newEssay: "+ Nuevo ensayo",
+      titlePh: "Ensayo sin título",
+      s1Title: "Suéltalo",
+      s1Why: "Suéltalo todo. Todo lo que pasó, sin editar. Esto es materia prima, no el ensayo.",
+      yapPh: "Solo divaga — o pulsa 🎙 y dilo en voz alta. ¿Qué se te quedó grabado esta semana? Habla como si se lo contaras a un amigo…",
+      s2Title: "La única emoción",
+      s2Why: "Si no puedes nombrarla en una línea, sigue siendo rollo. Todo lo de abajo debe empujar hacia esto.",
+      feelingPh: "Quiero que sientan… (p. ej. que el descanso no es algo que haya que merecer)",
+      s3Title: "Los cuatro momentos",
+      s3Why: "Talla el rollo en estos. Sé específico — detalles concretos, no abstracciones.",
+      bHook: 'Gancho <span class="hint">— abre dentro de un momento real, no una tesis</span>',
+      phHook: "El martes pasado manejé al gimnasio, me quedé sentado en el estacionamiento y volví a casa sin entrar.",
+      bTension: 'Tensión <span class="hint">— la comezón / pregunta que hay debajo</span>',
+      phTension: "Llevo haciendo eso mucho. ¿Soy flojo — o estoy agotado de una forma que no sé nombrar?",
+      bTurn: 'Giro <span class="hint">— donde tu pensamiento realmente cambió (el corazón)</span>',
+      phTurn: "Un amigo me preguntó: ¿cuándo fue la última vez que descansaste sin sentir culpa? No me acordaba.",
+      bLanding: 'Aterrizaje <span class="hint">— dónde estás ahora; vuelve al inicio</span>',
+      phLanding: "Aún no siempre voy. Pero ahora me dejo quedar ahí un minuto. Eso se siente como un comienzo.",
+      s4Title: "Las pruebas: rollo → historia",
+      s4Why: "Si no las pasa, sigue siendo rollo. Sé honesto.",
+      t0: "Hay una pregunta que jala al espectador<small>Sin tensión = sin historia.</small>",
+      t1: "Corté ~70% del rollo crudo<small>Conserva solo lo que sirve a la emoción.</small>",
+      t2: "Hay un giro — mi pensamiento cambia<small>Plano = reporte, no historia.</small>",
+      t3: "Aterriza — no se desvanece<small>El final está apuntado.</small>",
+      countEssay: "Ensayo:", countWords: "palabras", countRead: "de lectura",
+      saved: "guardado ✓",
+      copyBtn: "Copiar como Markdown",
+      dlBtn: "Descargar .md",
+      copied: "Copiado ✓", pressCopy: "Pulsa ⌘C",
+      untitled: "Ensayo sin título",
+      whenNow: "ahora mismo", whenMin: "hace %nm", whenHour: "hace %nh", whenDay: "hace %nd",
+      del: "Eliminar", confirmDel: "¿Eliminar «%t»?", thisEssay: "este ensayo",
+      mdFeeling: "La única emoción:", mdEssay: "Ensayo", mdRawYap: "Rollo crudo",
+      micDictate: "Dictar", micStop: "Detener", micListening: "Escuchando… habla con naturalidad.",
+      micUnavail: "Voz no disponible", micNoSupport: "El dictado por voz necesita Chrome o Edge.",
+      micDenied: "Permiso de micrófono denegado.",
+    },
+    en: {
+      docTitle: "Story Studio — yap → story",
+      tagline: "Yap freely. Then carve out the story hiding inside it.",
+      drafts: "Drafts",
+      newEssay: "+ New essay",
+      titlePh: "Untitled essay",
+      s1Title: "Yap",
+      s1Why: "Talk it out. Everything that happened, no editing. This is raw material, not the essay.",
+      yapPh: "Just ramble — or hit 🎙 and say it out loud. What stuck with you this week? Talk like you're telling one friend…",
+      s2Title: "The one feeling",
+      s2Why: "If you can't name it in one line, it's still a yap. Everything below must push toward this.",
+      feelingPh: "I want them to feel… (e.g. that rest isn't something you have to earn)",
+      s3Title: "The four beats",
+      s3Why: "Carve the yap into these. Be specific — concrete details, not abstractions.",
+      bHook: 'Hook <span class="hint">— open inside a real moment, not a thesis</span>',
+      phHook: "Last Tuesday I drove to the gym, sat in the parking lot, and drove home without going in.",
+      bTension: 'Tension <span class="hint">— the itch / question underneath it</span>',
+      phTension: "I've been doing that a lot. Am I lazy — or exhausted in a way I don't have words for?",
+      bTurn: 'Turn <span class="hint">— where your thinking actually shifted (the heart)</span>',
+      phTurn: "A friend asked: when's the last time you rested without feeling guilty? I couldn't remember.",
+      bLanding: 'Landing <span class="hint">— where you are now; circle back to the opening</span>',
+      phLanding: "I still don't always go. But now I let myself sit there a minute. That feels like a start.",
+      s4Title: "The yap → story tests",
+      s4Why: "If it fails these, it's still yapping. Be honest.",
+      t0: "There's a question pulling the viewer forward<small>No tension = no story.</small>",
+      t1: "I cut ~70% of the raw yap<small>Keep only what serves the feeling.</small>",
+      t2: "There's a turn — my thinking shifts<small>Flat = status update, not story.</small>",
+      t3: "It lands — it doesn't trail off<small>The ending is aimed.</small>",
+      countEssay: "Essay:", countWords: "words", countRead: "read",
+      saved: "saved ✓",
+      copyBtn: "Copy as Markdown",
+      dlBtn: "Download .md",
+      copied: "Copied ✓", pressCopy: "Press ⌘C",
+      untitled: "Untitled essay",
+      whenNow: "just now", whenMin: "%nm ago", whenHour: "%nh ago", whenDay: "%nd ago",
+      del: "Delete", confirmDel: 'Delete “%t”?', thisEssay: "this essay",
+      mdFeeling: "The one feeling:", mdEssay: "Essay", mdRawYap: "Raw yap",
+      micDictate: "Dictate", micStop: "Stop", micListening: "Listening… speak naturally.",
+      micUnavail: "Voice unavailable", micNoSupport: "Voice dictation needs Chrome or Edge.",
+      micDenied: "Microphone permission denied.",
+    },
+  };
+
+  let stored = localStorage.getItem(LANGKEY);
+  let lang = (stored && stored.indexOf("en") === 0) ? "en" : "es";
+  function t(key) { return (T[lang] && T[lang][key] != null) ? T[lang][key] : (T.en[key] != null ? T.en[key] : key); }
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function persist() { localStorage.setItem(KEY, JSON.stringify(drafts)); }
   function uid() { return "d" + Math.random().toString(36).slice(2, 9); }
   function blank() {
@@ -240,7 +333,8 @@
   }
   function current() { return drafts.find(d => d.id === activeId); }
 
-  // ---- ensure at least one draft ----
+  let drafts = load();
+  let activeId = localStorage.getItem(ACTIVE);
   if (!drafts.length) { const d = blank(); drafts.push(d); activeId = d.id; persist(); }
   if (!current()) { activeId = drafts[0].id; }
 
@@ -249,6 +343,25 @@
   const testEls = [...document.querySelectorAll('[data-test]')];
   const listEl = document.getElementById("draftList");
   const savedEl = document.getElementById("saved");
+  const langSel = document.getElementById("lang");
+  const countLine = document.getElementById("countLine");
+  const micBtn = document.getElementById("micBtn");
+  const micLabel = document.getElementById("micLabel");
+  const micStatus = document.getElementById("micStatus");
+
+  // ---- i18n ----
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+    savedEl.textContent = t("saved");
+    langSel.value = lang;
+    refreshMic();
+    updateCount();
+    renderList();
+  }
 
   function render() {
     const d = current();
@@ -263,10 +376,10 @@
     [...drafts].sort((a,b) => b.updated - a.updated).forEach(d => {
       const li = document.createElement("li");
       li.className = "draft-item" + (d.id === activeId ? " active" : "");
-      const title = d.title.trim() || firstLine(d) || "Untitled essay";
+      const title = d.title.trim() || firstLine(d) || t("untitled");
       li.innerHTML = `<span class="t">${esc(title)}</span><span class="d">${when(d.updated)}</span>`;
       const del = document.createElement("button");
-      del.className = "del"; del.textContent = "×"; del.title = "Delete";
+      del.className = "del"; del.textContent = "×"; del.title = t("del");
       del.onclick = (e) => { e.stopPropagation(); removeDraft(d.id); };
       li.appendChild(del);
       li.onclick = () => { activeId = d.id; localStorage.setItem(ACTIVE, activeId); render(); };
@@ -281,10 +394,10 @@
   function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function when(ts){
     const diff = (Date.now()-ts)/1000;
-    if (diff < 60) return "just now";
-    if (diff < 3600) return Math.floor(diff/60)+"m ago";
-    if (diff < 86400) return Math.floor(diff/3600)+"h ago";
-    return Math.floor(diff/86400)+"d ago";
+    if (diff < 60) return t("whenNow");
+    if (diff < 3600) return t("whenMin").replace("%n", Math.floor(diff/60));
+    if (diff < 86400) return t("whenHour").replace("%n", Math.floor(diff/3600));
+    return t("whenDay").replace("%n", Math.floor(diff/86400));
   }
 
   function essayText() {
@@ -293,9 +406,9 @@
   }
   function updateCount() {
     const words = essayText().trim().split(/\s+/).filter(Boolean).length;
-    document.getElementById("wc").textContent = words;
     const secs = Math.round(words / 2.5); // ~150 wpm spoken
-    document.getElementById("rt").textContent = secs < 60 ? secs+"s" : Math.floor(secs/60)+"m"+(secs%60)+"s";
+    const rt = secs < 60 ? secs+"s" : Math.floor(secs/60)+"m"+(secs%60)+"s";
+    countLine.innerHTML = `${t("countEssay")} <b>${words}</b> ${t("countWords")} · <b>${rt}</b> ${t("countRead")}`;
   }
 
   let saveTimer;
@@ -320,8 +433,8 @@
 
   function removeDraft(id) {
     const d = drafts.find(x => x.id === id);
-    const label = (d && (d.title.trim() || firstLine(d))) || "this essay";
-    if (!confirm("Delete “" + label + "”?")) return;
+    const label = (d && (d.title.trim() || firstLine(d))) || t("thisEssay");
+    if (!confirm(t("confirmDel").replace("%t", label))) return;
     drafts = drafts.filter(x => x.id !== id);
     if (!drafts.length) { const n = blank(); drafts.push(n); }
     if (activeId === id) activeId = drafts[0].id;
@@ -330,17 +443,17 @@
 
   function markdown() {
     const d = current();
-    const t = d.title.trim() || "Untitled essay";
-    let m = "# " + t + "\n\n";
-    if (d.feeling.trim()) m += "> **The one feeling:** " + d.feeling.trim() + "\n\n";
-    m += "## Essay\n\n" + essayText() + "\n";
-    if (d.yap.trim()) m += "\n---\n\n## Raw yap\n\n" + d.yap.trim() + "\n";
+    const ttl = d.title.trim() || t("untitled");
+    let m = "# " + ttl + "\n\n";
+    if (d.feeling.trim()) m += "> **" + t("mdFeeling") + "** " + d.feeling.trim() + "\n\n";
+    m += "## " + t("mdEssay") + "\n\n" + essayText() + "\n";
+    if (d.yap.trim()) m += "\n---\n\n## " + t("mdRawYap") + "\n\n" + d.yap.trim() + "\n";
     return m;
   }
 
   document.getElementById("copyBtn").onclick = async () => {
-    try { await navigator.clipboard.writeText(markdown()); toast("copyBtn","Copied ✓"); }
-    catch(e){ toast("copyBtn","Press ⌘C"); }
+    try { await navigator.clipboard.writeText(markdown()); toast("copyBtn", t("copied")); }
+    catch(e){ toast("copyBtn", t("pressCopy")); }
   };
   document.getElementById("dlBtn").onclick = () => {
     const d = current();
@@ -352,89 +465,75 @@
   };
   function toast(id, txt){ const b=document.getElementById(id); const o=b.textContent; b.textContent=txt; setTimeout(()=>b.textContent=o,1100); }
 
-  // ---- speech-to-text (dictation) for the yap box ----
-  (function dictation() {
-    const LANGS = [
-      ["es-ES","Español (España)"],
-      ["es-MX","Español (México)"],
-      ["es-AR","Español (Argentina)"],
-      ["es-CO","Español (Colombia)"],
-      ["es-US","Español (EE.UU.)"],
-      ["en-US","English (US)"],
-    ];
-    const LANGKEY = "storyStudio.lang.v1";
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const micBtn = document.getElementById("micBtn");
-    const micLabel = document.getElementById("micLabel");
-    const micStatus = document.getElementById("micStatus");
-    const langSel = document.getElementById("lang");
+  // ---- speech-to-text (dictation), follows the app language ----
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micSupported = !!SR;
+  let rec = null, listening = false;
 
-    LANGS.forEach(([code,name]) => { const o = document.createElement("option"); o.value = code; o.textContent = name; langSel.appendChild(o); });
-    langSel.value = localStorage.getItem(LANGKEY) || "es-ES";
-
-    if (!SR) {
+  function refreshMic() {
+    if (!micSupported) {
       micBtn.disabled = true;
-      micLabel.textContent = "Voz no disponible";
-      micStatus.textContent = "El dictado por voz necesita Chrome o Edge.";
+      micLabel.textContent = t("micUnavail");
+      micStatus.textContent = t("micNoSupport");
       micStatus.classList.add("err");
       return;
     }
+    micBtn.classList.toggle("live", listening);
+    micLabel.textContent = listening ? t("micStop") : t("micDictate");
+    if (listening) { micStatus.classList.remove("err"); micStatus.textContent = t("micListening"); }
+    else if (!micStatus.classList.contains("err")) { micStatus.textContent = ""; }
+  }
 
-    let rec = null, listening = false;
-
-    langSel.onchange = () => {
-      localStorage.setItem(LANGKEY, langSel.value);
-      if (listening) { stop(); setUI(true); start(); } // restart in the new language
+  function startRec() {
+    rec = new SR();
+    rec.lang = SPEECH[lang];
+    rec.continuous = true;
+    rec.interimResults = true;
+    let baseText = els.yap.value ? els.yap.value.replace(/\s*$/, "") + " " : "";
+    let finalText = "";
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const txt = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += txt + " "; else interim += txt;
+      }
+      els.yap.value = baseText + finalText + interim;
+      save();
     };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        listening = false;
+        micBtn.classList.remove("live");
+        micLabel.textContent = t("micDictate");
+        micStatus.textContent = t("micDenied");
+        micStatus.classList.add("err");
+      }
+    };
+    rec.onend = () => { if (listening) { baseText += finalText; finalText = ""; try { rec.start(); } catch (_) {} } };
+    try { rec.start(); } catch (_) {}
+  }
+  function stopRec() {
+    listening = false;
+    if (rec) { try { rec.stop(); } catch (_) {} }
+    refreshMic();
+  }
+  micBtn.onclick = () => {
+    if (!micSupported) return;
+    if (listening) { stopRec(); }
+    else { micStatus.classList.remove("err"); listening = true; refreshMic(); startRec(); }
+  };
 
-    function setUI(on) {
-      listening = on;
-      micBtn.classList.toggle("live", on);
-      micLabel.textContent = on ? "Detener" : "Dictar";
-      micStatus.classList.remove("err");
-      micStatus.textContent = on ? "Escuchando… habla con naturalidad." : "";
-    }
+  // ---- language switch (whole app) ----
+  langSel.onchange = () => {
+    lang = langSel.value === "en" ? "en" : "es";
+    localStorage.setItem(LANGKEY, lang);
+    const wasListening = listening;
+    if (wasListening) stopRec();
+    applyLang();
+    if (wasListening && micSupported) { micStatus.classList.remove("err"); listening = true; refreshMic(); startRec(); }
+  };
 
-    function start() {
-      rec = new SR();
-      rec.lang = langSel.value;
-      rec.continuous = true;
-      rec.interimResults = true;
-      let baseText = els.yap.value ? els.yap.value.replace(/\s*$/, "") + " " : "";
-      let finalText = "";
-      rec.onresult = (e) => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalText += t + " "; else interim += t;
-        }
-        els.yap.value = baseText + finalText + interim;
-        save();
-      };
-      rec.onerror = (e) => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-          micStatus.textContent = "Permiso de micrófono denegado.";
-          micStatus.classList.add("err");
-          listening = false; setUI(false);
-        }
-      };
-      rec.onend = () => {
-        if (listening) { baseText += finalText; finalText = ""; try { rec.start(); } catch (_) {} }
-      };
-      try { rec.start(); } catch (_) {}
-    }
-
-    function stop() {
-      listening = false;
-      micBtn.classList.remove("live");
-      micLabel.textContent = "Dictar";
-      micStatus.textContent = "";
-      if (rec) { try { rec.stop(); } catch (_) {} }
-    }
-
-    micBtn.onclick = () => { if (listening) stop(); else { setUI(true); start(); } };
-  })();
-
+  applyLang();
   render();
 })();
 </script>
